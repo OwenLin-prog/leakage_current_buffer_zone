@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IMUT 至 FQC-LOG 電池漏電測試（4分鐘靜置）極致降本緩衝區導入提案</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap');
+    body {
+      font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .report-page {
+      max-width: 1100px;
+      margin: 24px auto;
+      background: #ffffff;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .section-title {
+      border-left: 5px solid #1e3a8a;
+      padding-left: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .diagram-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 16px;
+      margin: 16px 0;
+    }
+    .svg-container svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    @media print {
+      body { background: #ffffff; }
+      .report-page { box-shadow: none; margin: 0; max-width: 100%; border-radius: 0; }
+      .no-print { display: none !important; }
+      .page-break { page-break-before: always; }
+      .diagram-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Print / Export Toolbar -->
+  <div class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur text-white px-6 py-3 flex items-center justify-between shadow-md">
+    <div class="flex items-center gap-3">
+      <span class="bg-blue-600 text-xs font-bold px-2.5 py-1 rounded uppercase tracking-wider">Engineering Proposal</span>
+      <span class="text-sm font-medium text-slate-200">4MT5 產線 IMUT → FQC-LOG 4 分鐘靜置緩衝區導入提案報告</span>
+    </div>
+    <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold px-4 py-1.5 rounded-lg transition flex items-center gap-2 cursor-pointer">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+      列印 / 另存 PDF
+    </button>
+  </div>
+
+  <div class="report-page">
+    <!-- Cover / Header Banner -->
+    <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white px-10 py-9">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-5 mb-6">
+        <div>
+          <p class="text-blue-300 text-xs font-semibold tracking-widest uppercase mb-1">FATP Automation &amp; FQC Process Optimization Proposal</p>
+          <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">IMUT 後段電池漏電測試（4 分鐘靜置）<br>低成本・省空間緩衝區導入提案報告</h1>
+        </div>
+        <div class="text-right text-xs text-slate-300 space-y-1">
+          <p><span class="text-slate-400">適用專案：</span><strong class="text-white">4MT5 (M28) 產線</strong></p>
+          <p><span class="text-slate-400">目標產能：</span><strong class="text-emerald-300">UPH 300</strong>（兼容 IMUT 峰值 350）</p>
+          <p><span class="text-slate-400">提案版本：</span><strong class="text-white">Rev 2.1（Rack 前置於 COS2 防誤觸版）</strong></p>
+        </div>
+      </div>
+
+      <!-- Executive KPI Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-white/10 backdrop-blur rounded-lg p-3.5 border border-white/10">
+          <div class="text-xs text-blue-200">硬體總預估投資 (CAPEX)</div>
+          <div class="text-2xl font-extrabold text-emerald-300 mt-1">$810 – $1,350</div>
+          <div class="text-[11px] text-slate-300 mt-0.5">較 40-Sensor 智能架省 75%+</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur rounded-lg p-3.5 border border-white/10">
+          <div class="text-xs text-blue-200">2 座 Rack 總佔地面積</div>
+          <div class="text-2xl font-extrabold text-white mt-1">0.45 m²</div>
+          <div class="text-[11px] text-slate-300 mt-0.5">總寬 800mm × 深 560mm（≤1m 區段）</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur rounded-lg p-3.5 border border-white/10">
+          <div class="text-xs text-blue-200">350 UPH 清空緩衝餘裕</div>
+          <div class="text-2xl font-extrabold text-amber-300 mt-1">+120 秒</div>
+          <div class="text-[11px] text-slate-300 mt-0.5">5-Slot 盤次輪轉，IMUT 零回堵</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur rounded-lg p-3.5 border border-white/10">
+          <div class="text-xs text-blue-200">防誤開機可靠度</div>
+          <div class="text-2xl font-extrabold text-emerald-300 mt-1">100%</div>
+          <div class="text-[11px] text-slate-300 mt-0.5">實體擋板＋紅綠燈＋MES 時間戳</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="px-8 md:px-10 py-8 space-y-10">
+
+      <!-- Section 1: Background & Core Concept -->
+      <section>
+        <h2 class="section-title">一、提案背景、製程條件與核心解法</h2>
+        <div class="grid md:grid-cols-2 gap-6 text-sm leading-relaxed">
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-5">
+            <h3 class="font-bold text-slate-800 mb-2.5 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-blue-600"></span>既定產線與製程輸入條件
+            </h3>
+            <ul class="space-y-2 text-slate-700 list-disc pl-5">
+              <li><strong>DUT 機身尺寸</strong>：<strong>長 170mm × 寬 90mm × 厚 20mm</strong>（設計需兼顧 20mm 厚度包覆防刮與 1m 區段寬度限制）。</li>
+              <li><strong>IMUT 測站（UPH 350）</strong>：測試 PASS 後腳本下達 <code class="bg-slate-200 px-1 rounded text-xs">Current detect</code> 指令自動關機，由電池 PMC IC 執行 <strong>4 分鐘（240 秒）</strong>漏電偵測。</li>
+              <li><strong>優化空間佈局</strong>：IMUT 輸出輸送帶 <strong>1.6m</strong> → <strong>緩衝區 1.0m（雙 Rack 前置）</strong> → COS2 外觀檢驗 <strong>2.0m</strong> → FQC-LOG 區 <strong>4.0m</strong>。</li>
+              <li><strong>FQC-LOG 站規格</strong>：配置 <strong>2 台測試電腦 × 4 Slots（共 8 Slots）</strong>；Mars 腳本測試 <strong>30 秒</strong>、OP Handling <strong>15 秒</strong>。</li>
+              <li><strong>產線目標</strong>：穩定滿足 <strong>UPH 300</strong>（節拍 12s/台），且不回堵 IMUT（峰值 350 UPH，節拍 10.29s/台）。</li>
+            </ul>
+          </div>
+          <div class="bg-blue-50/60 border border-blue-200 rounded-lg p-5">
+            <h3 class="font-bold text-blue-950 mb-2.5 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>本提案核心創新（極致降本 ＋ 杜絕誤觸 Power 鍵）
+            </h3>
+            <ul class="space-y-2 text-slate-700 list-disc pl-5">
+              <li><strong>Rack 前置於 COS2（關鍵製程防呆）</strong>：COS2 外觀檢驗需反覆翻拿機身，極易<strong>誤觸 Power 鍵開機</strong>而中斷漏電偵測。將 2 座 Rack 移至 COS2 之前，確保手機在不受干擾下完整靜置 4 分鐘後再進入 COS2，徹底消除誤開機重測風險。</li>
+              <li><strong>取消 40 顆單槽 Sensor</strong>：改採 <strong>2 座立式 4 層架 × 5-Slot ESD 防刮盤（共 8 盤 / 40 Slots）</strong>，以 <strong>1 套 8 通道按鈕倒數計時盒</strong> 取代 40 組光電開關與 PLC，硬體成本狂省 75%。</li>
+              <li><strong>極短動線整盤流轉</strong>：滿 4 分鐘亮綠燈後，緩衝 OP 直接將整盤（5 台）送至緊鄰的 COS2 入料端（距離 <strong>&lt; 1.5m</strong>），COS2 檢驗完即順流進入 FQC-LOG。</li>
+              <li><strong>三道防呆閉環</strong>：COS2 前置實體擋料板 ＋ 雙面紅綠燈計時（245 秒）＋ <strong>MES 關機時間戳卡控</strong>，實現 100% 品質閘門。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Layout Diagram -->
+      <section>
+        <h2 class="section-title">二、IMUT 至 FQC-LOG 優化平面俯視佈局圖（Top-View Layout）</h2>
+        <p class="text-sm text-slate-600 mb-3">
+          將 <code>1.0m</code> 緩衝裝盤區與 <code>Rack 1 / Rack 2</code> <strong>前置於 <code>COS2 (2.0m)</code> 之前</strong>，並於緩衝區與 COS2 交界處加裝實體強制阻擋板，物理截斷未靜置手機直接流入 COS2（避免 COS2 作業員翻面檢驗時誤觸 Power 鍵）。兩座直插深盤式 Rack（單座 <strong>400W × 560D mm</strong>）併排總寬僅 <strong>800mm</strong>，完美落於 <code>1m</code> 區段內；亮綠燈後整盤送至緊鄰的 COS2（距離 <strong>&lt; 1.5m</strong>），COS2 檢驗完成即可順流進入 <code>FQC-LOG (4.0m)</code>。
+        </p>
+
+        <div class="diagram-card">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">圖 1：IMUT → 1m 雙 Rack 緩衝區（前置）→ COS2 → FQC-LOG 平面配置與物流動線圖</span>
+            <span class="text-xs text-slate-500">單位：mm / m（非等比例示意，標註為實際工程尺寸）</span>
+          </div>
+          <div class="svg-container">
+            <svg viewBox="0 0 980 390" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+                </marker>
+                <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+                </marker>
+                <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+                </marker>
+                <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e3a8a"/>
+                </marker>
+              </defs>
+
+              <!-- Background Grid -->
+              <rect x="0" y="0" width="980" height="390" fill="#ffffff" rx="6"/>
+
+              <!-- IMUT Station -->
+              <rect x="20" y="125" width="165" height="190" fill="#f1f5f9" stroke="#334155" stroke-width="2" rx="4"/>
+              <rect x="35" y="140" width="135" height="115" fill="#e2e8f0" stroke="#64748b" stroke-width="1" stroke-dasharray="4 2"/>
+              <text x="102" y="185" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">IMUT 測站</text>
+              <text x="102" y="205" text-anchor="middle" font-size="11" font-weight="600" fill="#1e3a8a">UPH 350 (10.29s)</text>
+              <text x="102" y="223" text-anchor="middle" font-size="10" fill="#475569">自動執行 Current Detect</text>
+              <text x="102" y="237" text-anchor="middle" font-size="10" fill="#475569">關機＋寫入 MES 時間戳</text>
+              <text x="102" y="295" text-anchor="middle" font-size="11" font-weight="600" fill="#059669">3005 × 4363 mm</text>
+
+              <!-- 1.6m Output Conveyor -->
+              <rect x="185" y="198" width="95" height="44" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+              <line x1="195" y1="220" x2="268" y2="220" stroke="#059669" stroke-width="3" marker-end="url(#arrow-green)"/>
+              <text x="232" y="190" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">輸出線 1.6m</text>
+              <text x="232" y="258" text-anchor="middle" font-size="10" fill="#64748b">輸送約 10~15s</text>
+
+              <!-- Main Green Conveyor / Bench Line -->
+              <rect x="280" y="192" width="675" height="56" fill="#dcfce7" stroke="#15803d" stroke-width="2" rx="4"/>
+
+              <!-- Buffer Zone 1.0m (MOVED BEFORE COS2) -->
+              <rect x="288" y="200" width="95" height="40" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" rx="3"/>
+              <text x="335" y="217" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">1.0m 裝盤位</text>
+              <text x="335" y="232" text-anchor="middle" font-size="9.5" fill="#b45309">5-Slot 盤入料/空盤</text>
+
+              <!-- Physical Stopper / Diverter (CRITICAL POKA-YOKE 1 - BEFORE COS2) -->
+              <rect x="388" y="192" width="10" height="56" fill="#dc2626" rx="2"/>
+              <line x1="393" y1="248" x2="393" y2="285" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 2"/>
+              <rect x="265" y="285" width="245" height="42" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" rx="4"/>
+              <text x="387" y="302" text-anchor="middle" font-size="11" font-weight="800" fill="#b91c1c">防呆①：實體強制阻擋板（COS2 前）</text>
+              <text x="387" y="318" text-anchor="middle" font-size="10" fill="#7f1d1d">物理截斷流水線，嚴禁未靜置手機流入 COS2</text>
+
+              <!-- COS2 2m (AFTER RACK) -->
+              <rect x="404" y="200" width="162" height="40" fill="#ffffff" stroke="#16a34a" stroke-width="1.5" rx="3"/>
+              <text x="485" y="218" text-anchor="middle" font-size="13" font-weight="800" fill="#166534">COS2 外觀檢驗</text>
+              <text x="485" y="233" text-anchor="middle" font-size="10" font-weight="600" fill="#15803d">長度 2.0m（已滿 4 分鐘無誤觸風險）</text>
+
+              <!-- Flow Arrow COS2 -> FQC-LOG -->
+              <line x1="566" y1="220" x2="577" y2="220" stroke="#059669" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+
+              <!-- FQC-LOG 4.0m Zone -->
+              <rect x="578" y="200" width="368" height="40" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" rx="3"/>
+              <text x="762" y="264" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">FQC-LOG 檢驗區（總長 4.0m，COS2 檢驗完順流進站）</text>
+
+              <!-- PC 1 & PC 2 shifted left -->
+              <rect x="588" y="205" width="110" height="30" fill="#1d4ed8" rx="3"/>
+              <text x="643" y="224" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">PC #1 (4 Slots)</text>
+
+              <rect x="708" y="205" width="110" height="30" fill="#1d4ed8" rx="3"/>
+              <text x="763" y="224" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">PC #2 (4 Slots)</text>
+
+              <!-- Packing / Output Zone on Right 1m -->
+              <rect x="828" y="205" width="110" height="30" fill="#dbeafe" stroke="#3b82f6" stroke-dasharray="3 2" rx="3"/>
+              <text x="883" y="224" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e40af">完成品流轉 / 打包</text>
+
+              <!-- RACK 1 & RACK 2 (MOVED BEFORE COS2, within 1.0m) -->
+              <rect x="287" y="34" width="46" height="58" fill="#fef08a" stroke="#ca8a04" stroke-width="2" rx="3"/>
+              <text x="310" y="59" text-anchor="middle" font-size="11" font-weight="800" fill="#713f12">Rack 1</text>
+              <text x="310" y="75" text-anchor="middle" font-size="9" fill="#854d0e">20 Slots</text>
+              <text x="310" y="86" text-anchor="middle" font-size="8.5" fill="#854d0e">(A1-A4)</text>
+
+              <rect x="339" y="34" width="46" height="58" fill="#fef08a" stroke="#ca8a04" stroke-width="2" rx="3"/>
+              <text x="362" y="59" text-anchor="middle" font-size="11" font-weight="800" fill="#713f12">Rack 2</text>
+              <text x="362" y="75" text-anchor="middle" font-size="9" fill="#854d0e">20 Slots</text>
+              <text x="362" y="86" text-anchor="middle" font-size="8.5" fill="#854d0e">(B1-B4)</text>
+
+              <!-- Rack Dimension Callout -->
+              <line x1="287" y1="22" x2="385" y2="22" stroke="#1e3a8a" stroke-width="1.2" marker-start="url(#arrow-blue)" marker-end="url(#arrow-blue)"/>
+              <text x="336" y="16" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">併排總寬 800mm (≤1m) × 深 560mm</text>
+
+              <!-- Ergonomic Aisle Dimension -->
+              <line x1="274" y1="94" x2="274" y2="190" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 2" marker-start="url(#arrow-slate)" marker-end="url(#arrow-slate)"/>
+              <rect x="192" y="122" width="76" height="36" fill="#f8fafc" stroke="#94a3b8" rx="4"/>
+              <text x="230" y="137" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">轉身走道</text>
+              <text x="230" y="151" text-anchor="middle" font-size="9" fill="#475569">800~1000mm</text>
+
+              <!-- Operator Icons -->
+              <!-- Buffer OP -->
+              <circle cx="336" cy="142" r="16" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
+              <text x="336" y="146" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">緩衝OP</text>
+
+              <!-- COS2 OP -->
+              <circle cx="485" cy="142" r="16" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>
+              <text x="485" y="146" text-anchor="middle" font-size="9" font-weight="800" fill="#ffffff">COS2 OP</text>
+
+              <!-- FQC-LOG OP -->
+              <circle cx="703" cy="142" r="16" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+              <text x="703" y="146" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">LOG OP</text>
+
+              <!-- Material Flow Arrows -->
+              <!-- 1. Load 5-slot tray from 1m bench to Rack -->
+              <path d="M 318 198 C 308 170, 308 130, 310 98" fill="none" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrow-amber)"/>
+              <rect x="278" y="102" width="28" height="15" fill="#fef3c7" rx="2"/>
+              <text x="292" y="113" text-anchor="middle" font-size="9" font-weight="700" fill="#b45309">入盤</text>
+
+              <!-- 2. Green light tray from Rack to COS2 Inlet -->
+              <path d="M 380 92 C 412 108, 434 145, 444 196" fill="none" stroke="#059669" stroke-width="2.8" marker-end="url(#arrow-green)"/>
+              <rect x="415" y="46" width="215" height="36" fill="#ecfdf5" stroke="#10b981" rx="4"/>
+              <text x="522" y="61" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">綠燈整盤送至 COS2 入料端 (5台/盤)</text>
+              <text x="522" y="75" text-anchor="middle" font-size="9.2" fill="#065f46">距離 &lt; 1.5m｜已滿 4 分鐘，誤觸 Power 鍵無礙</text>
+
+              <!-- 3. Empty tray return (dashed) -->
+              <path d="M 432 198 C 415 175, 392 175, 372 196" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow-slate)"/>
+              <text x="402" y="172" text-anchor="middle" font-size="9" font-weight="600" fill="#475569">順手帶回空盤</text>
+
+              <!-- Process Advantage Callout -->
+              <rect x="530" y="285" width="420" height="42" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.2" rx="4"/>
+              <text x="740" y="302" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">前置防誤觸優勢：4 分鐘漏電偵測於 COS2 前不受干擾完成</text>
+              <text x="740" y="318" text-anchor="middle" font-size="9.5" fill="#1e3a8a">COS2 翻面檢驗不再有誤觸 Power 鍵中斷風險；檢驗後直接順流 FQC-LOG</text>
+
+              <!-- Legend Footer -->
+              <line x1="20" y1="348" x2="960" y2="348" stroke="#e2e8f0" stroke-width="1"/>
+              <g font-size="10" fill="#475569">
+                <rect x="25" y="360" width="14" height="10" fill="#d97706" rx="2"/><text x="45" y="369">滿 5 台入 Rack（按紅燈倒數 245s）</text>
+                <rect x="225" y="360" width="14" height="10" fill="#059669" rx="2"/><text x="245" y="369">滿 4 分鐘亮綠燈整盤送 COS2 → 順流 FQC-LOG</text>
+                <line x1="485" y1="365" x2="507" y2="365" stroke="#64748b" stroke-width="2" stroke-dasharray="4 2"/><text x="513" y="369">空 ESD 盤回流</text>
+                <rect x="610" y="360" width="14" height="10" fill="#dc2626" rx="2"/><text x="630" y="369">實體擋料板（阻擋未靜置機進 COS2）</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Structural Drawing -->
+      <section class="page-break">
+        <h2 class="section-title">三、立式 5-Slot 盤次緩衝架結構圖與電控設計（Structural Design）</h2>
+        <p class="text-sm text-slate-600 mb-3">
+          對應 <strong>170×90×20mm</strong> 手機尺寸，ESD 盤採 <strong>540×240×35mm</strong> 規格（單槽內徑 <strong>176×96×25mm</strong>，深度高於機身 5mm 完整防撞），於桌面橫置裝滿 5 台後「旋轉 90° 直插入架」。單座 3030 鋁擠型架體尺寸僅 <strong>400W × 560D × 1450H mm</strong>，4 層取放區落於 <strong>700～1,450mm 人因最佳高度</strong>；每層僅需 1 顆 Start 按鈕與紅綠燈，免除 40 顆光電開關誤判風險。
+        </p>
+
+        <div class="diagram-card">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">圖 2：單座 20-Slot 緩衝架（正視／側視結構圖）＋ 5-Slot ESD 防刮盤 ＋ 8 通道計時盒</span>
+            <span class="text-xs text-slate-500">材質：3030 鋁擠型 ＋ ESD 防靜電烤漆 / PEEK 導向條</span>
+          </div>
+          <div class="svg-container">
+            <svg viewBox="0 0 980 410" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="dim-arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+                </marker>
+              </defs>
+              <rect x="0" y="0" width="980" height="410" fill="#ffffff" rx="6"/>
+
+              <!-- PANEL 1: FRONT VIEW -->
+              <text x="155" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">① 單座正視圖 (Front View)</text>
+              <!-- Width dim -->
+              <line x1="65" y1="42" x2="245" y2="42" stroke="#475569" stroke-width="1.2" marker-start="url(#dim-arr)" marker-end="url(#dim-arr)"/>
+              <text x="155" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">寬度 400 mm</text>
+              <!-- Height dim -->
+              <line x1="42" y1="55" x2="42" y2="365" stroke="#475569" stroke-width="1.2" marker-start="url(#dim-arr)" marker-end="url(#dim-arr)"/>
+              <text x="34" y="215" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a" transform="rotate(-90 34 215)">總高 1,450 mm</text>
+
+              <!-- Outer Frame -->
+              <rect x="65" y="55" width="180" height="310" fill="#f8fafc" stroke="#334155" stroke-width="3" rx="2"/>
+              <!-- Top Header Bar -->
+              <rect x="65" y="55" width="180" height="22" fill="#1e3a8a"/>
+              <text x="155" y="70" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">RACK 1（A1 ~ A4 層）</text>
+
+              <!-- 4 Tiers (y=90, 145, 200, 255) -->
+              <!-- Layer 1 (Green Ready) -->
+              <rect x="73" y="92" width="164" height="38" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5" rx="2"/>
+              <rect x="80" y="108" width="118" height="16" fill="#334155" rx="2"/>
+              <text x="139" y="119" text-anchor="middle" font-size="8.5" fill="#ffffff">5-Slot ESD 盤 (A1)</text>
+              <circle cx="218" cy="106" r="7" fill="#10b981" stroke="#065f46" stroke-width="1.2"/>
+              <text x="218" y="124" text-anchor="middle" font-size="8" font-weight="700" fill="#047857">00:00 綠</text>
+
+              <!-- Layer 2 (Red Counting) -->
+              <rect x="73" y="144" width="164" height="38" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5" rx="2"/>
+              <rect x="80" y="160" width="118" height="16" fill="#334155" rx="2"/>
+              <text x="139" y="171" text-anchor="middle" font-size="8.5" fill="#ffffff">5-Slot ESD 盤 (A2)</text>
+              <circle cx="218" cy="158" r="7" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>
+              <text x="218" y="176" text-anchor="middle" font-size="8" font-weight="700" fill="#b91c1c">01:25 紅</text>
+
+              <!-- Layer 3 (Red Counting) -->
+              <rect x="73" y="196" width="164" height="38" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5" rx="2"/>
+              <rect x="80" y="212" width="118" height="16" fill="#334155" rx="2"/>
+              <text x="139" y="223" text-anchor="middle" font-size="8.5" fill="#ffffff">5-Slot ESD 盤 (A3)</text>
+              <circle cx="218" cy="210" r="7" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>
+              <text x="218" y="228" text-anchor="middle" font-size="8" font-weight="700" fill="#b91c1c">02:40 紅</text>
+
+              <!-- Layer 4 (Empty / Ready to Load) -->
+              <rect x="73" y="248" width="164" height="38" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 2" rx="2"/>
+              <text x="139" y="271" text-anchor="middle" font-size="9.5" font-weight="600" fill="#64748b">空層待放 (A4)</text>
+              <circle cx="218" cy="262" r="7" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/>
+              <text x="218" y="280" text-anchor="middle" font-size="8" fill="#64748b">待機</text>
+
+              <!-- Ergonomic Bracket -->
+              <path d="M 252 92 L 260 92 L 260 286 L 252 286" fill="none" stroke="#059669" stroke-width="1.8"/>
+              <text x="266" y="178" font-size="9.5" font-weight="700" fill="#047857">人因取放區</text>
+              <text x="266" y="192" font-size="9" fill="#065f46">700~1450mm</text>
+              <text x="266" y="206" font-size="9" fill="#065f46">(層距 220mm)</text>
+
+              <!-- Bottom Storage -->
+              <rect x="73" y="300" width="164" height="55" fill="#e2e8f0" stroke="#94a3b8" rx="2"/>
+              <text x="155" y="325" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">底層空盤回流暫存區</text>
+              <text x="155" y="340" text-anchor="middle" font-size="9" fill="#64748b">附靜電接地線＋煞車腳輪</text>
+              <!-- Casters -->
+              <circle cx="82" cy="373" r="7" fill="#334155"/><circle cx="228" cy="373" r="7" fill="#334155"/>
+
+              <!-- PANEL 2: SIDE VIEW -->
+              <text x="455" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">② 側視圖 (Side View)</text>
+              <line x1="385" y1="42" x2="525" y2="42" stroke="#475569" stroke-width="1.2" marker-start="url(#dim-arr)" marker-end="url(#dim-arr)"/>
+              <text x="455" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">深度 560 mm (直插深盤)</text>
+
+              <rect x="385" y="55" width="140" height="310" fill="#f8fafc" stroke="#334155" stroke-width="3" rx="2"/>
+              <!-- Tilted Shelves (5 deg anti-slip) -->
+              <g stroke="#475569" stroke-width="3">
+                <line x1="392" y1="122" x2="518" y2="128"/>
+                <line x1="392" y1="174" x2="518" y2="180"/>
+                <line x1="392" y1="226" x2="518" y2="232"/>
+                <line x1="392" y1="278" x2="518" y2="284"/>
+              </g>
+              <!-- Back Stopper & LED Strip -->
+              <rect x="518" y="88" width="6" height="200" fill="#dc2626" opacity="0.25"/>
+              <rect x="387" y="102" width="12" height="14" fill="#10b981" rx="2"/>
+              <rect x="387" y="154" width="12" height="14" fill="#ef4444" rx="2"/>
+              <rect x="387" y="206" width="12" height="14" fill="#ef4444" rx="2"/>
+              <rect x="387" y="258" width="12" height="14" fill="#cbd5e1" rx="2"/>
+
+              <text x="455" y="112" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">PEEK 防刮滑軌 (內傾 5° 防滑落)</text>
+              <text x="455" y="166" text-anchor="middle" font-size="9" fill="#475569">後側附定位檔塊 (免滑出)</text>
+              <text x="455" y="325" text-anchor="middle" font-size="9.5" font-weight="600" fill="#334155">操作面單側取放</text>
+              <text x="455" y="340" text-anchor="middle" font-size="9" fill="#64748b">（正面按鍵＋高亮度 LED）</text>
+              <circle cx="402" cy="373" r="7" fill="#334155"/><circle cx="508" cy="373" r="7" fill="#334155"/>
+
+              <!-- PANEL 3: ESD TRAY & 8-CH TIMER BOX -->
+              <text x="770" y="24" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">③ 5-Slot ESD 防刮盤 ＋ 8 通道計時盒</text>
+
+              <!-- ESD Tray Top View -->
+              <rect x="590" y="45" width="360" height="155" fill="#f8fafc" stroke="#334155" stroke-width="2" rx="6"/>
+              <text x="770" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">5-Slot ESD 靜電盤：540 × 240 × 35 mm（旋轉 90° 直插入架）</text>
+              <!-- 5 Phone Slots -->
+              <g>
+                <rect x="608" y="76" width="56" height="96" fill="#e2e8f0" stroke="#475569" stroke-width="1.5" rx="5"/>
+                <rect x="615" y="83" width="42" height="18" fill="#cbd5e1" rx="3"/>
+                <text x="636" y="126" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Slot 1</text>
+                <text x="636" y="142" text-anchor="middle" font-size="8" fill="#64748b">176×96</text>
+                <text x="636" y="154" text-anchor="middle" font-size="8" fill="#64748b">深 25mm</text>
+
+                <rect x="675" y="76" width="56" height="96" fill="#e2e8f0" stroke="#475569" stroke-width="1.5" rx="5"/>
+                <rect x="682" y="83" width="42" height="18" fill="#cbd5e1" rx="3"/>
+                <text x="703" y="130" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Slot 2</text>
+
+                <rect x="742" y="76" width="56" height="96" fill="#e2e8f0" stroke="#475569" stroke-width="1.5" rx="5"/>
+                <rect x="749" y="83" width="42" height="18" fill="#cbd5e1" rx="3"/>
+                <text x="770" y="130" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Slot 3</text>
+
+                <rect x="809" y="76" width="56" height="96" fill="#e2e8f0" stroke="#475569" stroke-width="1.5" rx="5"/>
+                <rect x="816" y="83" width="42" height="18" fill="#cbd5e1" rx="3"/>
+                <text x="837" y="130" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Slot 4</text>
+
+                <rect x="876" y="76" width="56" height="96" fill="#e2e8f0" stroke="#475569" stroke-width="1.5" rx="5"/>
+                <rect x="883" y="83" width="42" height="18" fill="#cbd5e1" rx="3"/>
+                <text x="904" y="130" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">Slot 5</text>
+              </g>
+              <text x="770" y="191" text-anchor="middle" font-size="9.2" fill="#475569">適用 170×90×20mm 手機｜內襯 ESD EVA 泡棉＋鏡頭避位｜盤壁高出機身 5mm 防刮</text>
+
+              <!-- 8-Channel Timer Controller Box -->
+              <rect x="590" y="218" width="360" height="158" fill="#0f172a" stroke="#334155" stroke-width="2" rx="6"/>
+              <text x="770" y="240" text-anchor="middle" font-size="11.5" font-weight="700" fill="#93c5fd">8 通道獨立倒數計時控制盒（取代 40 顆 Sensor + PLC）</text>
+
+              <!-- 8 Channel Mini Displays -->
+              <g font-family="monospace">
+                <!-- Row 1: A1-A4 -->
+                <rect x="608" y="252" width="76" height="44" fill="#1e293b" stroke="#10b981" stroke-width="1.5" rx="4"/>
+                <text x="646" y="268" text-anchor="middle" font-size="9" fill="#94a3b8">A1 [READY]</text>
+                <text x="646" y="286" text-anchor="middle" font-size="13" font-weight="700" fill="#34d399">00:00</text>
+
+                <rect x="692" y="252" width="76" height="44" fill="#1e293b" stroke="#ef4444" stroke-width="1.5" rx="4"/>
+                <text x="730" y="268" text-anchor="middle" font-size="9" fill="#94a3b8">A2 [WAIT]</text>
+                <text x="730" y="286" text-anchor="middle" font-size="13" font-weight="700" fill="#f87171">01:25</text>
+
+                <rect x="776" y="252" width="76" height="44" fill="#1e293b" stroke="#ef4444" stroke-width="1.5" rx="4"/>
+                <text x="814" y="268" text-anchor="middle" font-size="9" fill="#94a3b8">A3 [WAIT]</text>
+                <text x="814" y="286" text-anchor="middle" font-size="13" font-weight="700" fill="#f87171">02:40</text>
+
+                <rect x="860" y="252" width="76" height="44" fill="#1e293b" stroke="#475569" stroke-width="1.5" rx="4"/>
+                <text x="898" y="268" text-anchor="middle" font-size="9" fill="#94a3b8">A4 [IDLE]</text>
+                <text x="898" y="286" text-anchor="middle" font-size="13" font-weight="700" fill="#64748b">04:05</text>
+
+                <!-- Row 2: B1-B4 -->
+                <rect x="608" y="304" width="76" height="32" fill="#1e293b" stroke="#475569" rx="4"/>
+                <text x="646" y="324" text-anchor="middle" font-size="10" fill="#cbd5e1">B1 ~ B4 獨立通道</text>
+                <rect x="692" y="304" width="244" height="32" fill="#1e293b" stroke="#3b82f6" stroke-dasharray="3 2" rx="4"/>
+                <text x="814" y="324" text-anchor="middle" font-size="10" fill="#93c5fd">預設 245s (可調)｜到點綠燈＋蜂鳴提示</text>
+              </g>
+              <text x="770" y="362" text-anchor="middle" font-size="9.5" fill="#cbd5e1">DC 24V 供電｜晶振計時誤差 ≤ ±1s｜整組單片機模組成本僅 $200~$400</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Zero-Mistake SOP Flowchart -->
+      <section>
+        <h2 class="section-title">四、「零誤開機」取放料標準流程與三道防呆圖（SOP Flowchart）</h2>
+        <p class="text-sm text-slate-600 mb-3">
+          結合<strong>COS2 前置實體擋板（防未靜置流入）</strong>、<strong>層位紅綠燈（確保靜置滿 4 分鐘才進 COS2，杜絕誤觸 Power 鍵）</strong>與 <strong>MES 時間戳（FQC-LOG 系統強制鎖定）</strong>，形成 100% 無死角品質閉環。
+        </p>
+
+        <div class="diagram-card">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">圖 3：端到端取放料作業流程與三道防呆卡控機制（Rack 前置於 COS2）</span>
+            <span class="text-xs text-slate-500">防呆覆蓋率：100%</span>
+          </div>
+          <div class="svg-container">
+            <svg viewBox="0 0 980 370" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="flow-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+                </marker>
+                <marker id="flow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+                </marker>
+                <marker id="flow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+                </marker>
+              </defs>
+              <rect x="0" y="0" width="980" height="370" fill="#ffffff" rx="6"/>
+
+              <!-- 4 Column Headers (Reordered: Rack BEFORE COS2) -->
+              <rect x="15" y="15" width="215" height="34" fill="#1e3a8a" rx="4"/>
+              <text x="122" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">1. IMUT 測站 (UPH 350)</text>
+
+              <rect x="245" y="15" width="235" height="34" fill="#b45309" rx="4"/>
+              <text x="362" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">2. 1m 緩衝區 (雙 Rack 前置)</text>
+
+              <rect x="495" y="15" width="205" height="34" fill="#15803d" rx="4"/>
+              <text x="597" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">3. COS2 外觀檢驗 (2.0m)</text>
+
+              <rect x="715" y="15" width="250" height="34" fill="#0f172a" rx="4"/>
+              <text x="840" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">4. FQC-LOG 測站 (2 PC)</text>
+
+              <!-- Column Backgrounds -->
+              <rect x="15" y="55" width="215" height="300" fill="#f8fafc" stroke="#e2e8f0" rx="4"/>
+              <rect x="245" y="55" width="235" height="300" fill="#fffbeb" stroke="#fef3c7" rx="4"/>
+              <rect x="495" y="55" width="205" height="300" fill="#f0fdf4" stroke="#dcfce7" rx="4"/>
+              <rect x="715" y="55" width="250" height="300" fill="#f8fafc" stroke="#e2e8f0" rx="4"/>
+
+              <!-- Step 1A -->
+              <rect x="30" y="75" width="185" height="58" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.5" rx="6"/>
+              <text x="122" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">IMUT 測試 PASS</text>
+              <text x="122" y="112" text-anchor="middle" font-size="9.5" fill="#475569">腳本下達 Current Detect</text>
+              <text x="122" y="125" text-anchor="middle" font-size="9.5" fill="#475569">自動關機（經 1.6m 線流出）</text>
+
+              <!-- Step 1B -->
+              <line x1="122" y1="133" x2="122" y2="162" stroke="#334155" stroke-width="1.8" marker-end="url(#flow-arr)"/>
+              <rect x="30" y="166" width="185" height="56" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" rx="6"/>
+              <text x="122" y="187" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">寫入 MES 關機時間戳</text>
+              <text x="122" y="203" text-anchor="middle" font-size="9" font-family="monospace" fill="#1e3a8a">SN + Shutdown_Timestamp</text>
+              <text x="122" y="216" text-anchor="middle" font-size="9" fill="#3b82f6">（作為終極軟體防呆基準）</text>
+
+              <!-- Arrow 1 -> 2 -->
+              <path d="M 215 104 L 258 104" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flow-arr)"/>
+
+              <!-- Step 2A: Poka-Yoke 1 + Load Tray -->
+              <rect x="260" y="72" width="205" height="62" fill="#fef2f2" stroke="#dc2626" stroke-width="2" rx="6"/>
+              <text x="362" y="90" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b91c1c">🛡️ 防呆①：實體擋料板截斷</text>
+              <text x="362" y="106" text-anchor="middle" font-size="9.5" fill="#7f1d1d">手機於 COS2 前強制停駐下線</text>
+              <text x="362" y="120" text-anchor="middle" font-size="9" font-weight="600" fill="#92400e">裝滿 5-Slot 盤 → 依序推入 Rack</text>
+
+              <!-- Step 2B: Poka-Yoke 2 -->
+              <line x1="362" y1="134" x2="362" y2="156" stroke="#334155" stroke-width="1.8" marker-end="url(#flow-arr)"/>
+              <rect x="260" y="160" width="205" height="66" fill="#fef2f2" stroke="#dc2626" stroke-width="2" rx="6"/>
+              <text x="362" y="178" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b91c1c">🛡️ 防呆②：按下 Start 鍵</text>
+              <text x="362" y="194" text-anchor="middle" font-size="9.5" fill="#7f1d1d">亮紅燈倒數 245 秒（嚴禁觸碰）</text>
+              <text x="362" y="208" text-anchor="middle" font-size="9" fill="#991b1b">A1→A4→B1→B4 嚴格 FIFO 靜置</text>
+              <text x="362" y="220" text-anchor="middle" font-size="9" fill="#991b1b">確保整盤 5 台 100% 完成偵測</text>
+
+              <!-- Step 2C -->
+              <line x1="362" y1="226" x2="362" y2="250" stroke="#059669" stroke-width="2" marker-end="url(#flow-green)"/>
+              <rect x="260" y="254" width="205" height="58" fill="#ecfdf5" stroke="#059669" stroke-width="1.8" rx="6"/>
+              <text x="362" y="274" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">亮綠燈＋蜂鳴 → 送至 COS2</text>
+              <text x="362" y="290" text-anchor="middle" font-size="9.5" fill="#047857">緩衝 OP 取綠燈盤送 COS2 入料端</text>
+              <text x="362" y="303" text-anchor="middle" font-size="9" fill="#047857">（距離 &lt; 1.5m）並帶回空盤</text>
+
+              <!-- Arrow 2 -> 3 -->
+              <path d="M 465 283 L 482 283 L 482 104 L 508 104" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#flow-green)"/>
+
+              <!-- Step 3A: COS2 Safe Inspection -->
+              <rect x="510" y="75" width="175" height="68" fill="#ffffff" stroke="#16a34a" stroke-width="1.8" rx="6"/>
+              <text x="597" y="95" text-anchor="middle" font-size="11" font-weight="800" fill="#166534">COS2 進行外觀檢驗</text>
+              <text x="597" y="111" text-anchor="middle" font-size="9.5" fill="#15803d">進站前已滿 4 分鐘靜置</text>
+              <text x="597" y="126" text-anchor="middle" font-size="9.5" font-weight="700" fill="#047857">翻面誤觸 Power 鍵亦無礙！</text>
+
+              <!-- Step 3B: Flow to FQC-LOG -->
+              <line x1="597" y1="143" x2="597" y2="174" stroke="#059669" stroke-width="1.8" marker-end="url(#flow-green)"/>
+              <rect x="510" y="178" width="175" height="58" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" rx="6"/>
+              <text x="597" y="198" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">外觀 PASS 順流進站</text>
+              <text x="597" y="214" text-anchor="middle" font-size="9.5" fill="#15803d">檢驗完沿流水線送至 FQC-LOG</text>
+              <text x="597" y="227" text-anchor="middle" font-size="9" fill="#047857">空 ESD 盤集中供緩衝 OP 回收</text>
+
+              <!-- Arrow 3 -> 4 -->
+              <path d="M 685 207 L 702 207 L 702 104 L 728 104" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#flow-green)"/>
+
+              <!-- Step 4A: Scan & MES Check (Poka-Yoke 3) -->
+              <rect x="730" y="72" width="220" height="68" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" rx="6"/>
+              <text x="840" y="91" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e3a8a">🛡️ 防呆③：掃 SN 驗證 MES</text>
+              <text x="840" y="108" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d4ed8">Now - Shutdown_Time ≥ 240s ?</text>
+              <text x="840" y="124" text-anchor="middle" font-size="9" fill="#334155">系統自動比對，杜絕任何偷跑</text>
+
+              <!-- MES Link dashed line from IMUT to FQC-LOG -->
+              <path d="M 122 222 L 122 338 L 958 338 L 958 106 L 950 106" fill="none" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#flow-arr)"/>
+              <rect x="275" y="328" width="220" height="18" fill="#eff6ff" rx="3"/>
+              <text x="385" y="340" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">MES 資料庫即時同步關機時間戳</text>
+
+              <!-- Branch YES -->
+              <line x1="840" y1="140" x2="840" y2="174" stroke="#059669" stroke-width="2" marker-end="url(#flow-green)"/>
+              <rect x="812" y="146" width="56" height="16" fill="#dcfce7" rx="3"/>
+              <text x="840" y="158" text-anchor="middle" font-size="9" font-weight="800" fill="#166534">YES 達標</text>
+
+              <rect x="730" y="178" width="220" height="58" fill="#ecfdf5" stroke="#059669" stroke-width="1.8" rx="6"/>
+              <text x="840" y="198" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">執行 Mars 漏電 Log 測試</text>
+              <text x="840" y="214" text-anchor="middle" font-size="9.5" fill="#047857">Mars 測試 30s ＋ Handling 15s</text>
+              <text x="840" y="227" text-anchor="middle" font-size="9.5" fill="#047857">上傳 Log 數據 → 流向打包區</text>
+
+              <!-- Branch NO -->
+              <line x1="840" y1="236" x2="840" y2="245" stroke="none"/>
+              <path d="M 760 140 L 760 256 L 768 256" fill="none" stroke="#dc2626" stroke-width="1.8" marker-end="url(#flow-red)"/>
+              <rect x="730" y="256" width="220" height="58" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" rx="6"/>
+              <text x="840" y="275" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b91c1c">NO（未滿 240s）：強制攔截！</text>
+              <text x="840" y="291" text-anchor="middle" font-size="9.5" fill="#7f1d1d">螢幕紅底彈窗鎖定＋顯示剩餘秒數</text>
+              <text x="840" y="305" text-anchor="middle" font-size="9" fill="#991b1b">退回 Rack 繼續靜置，禁止開機讀 Log</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Timing & Capacity Verification -->
+      <section class="page-break">
+        <h2 class="section-title">五、為何選「5-Slot 盤次」而非「20-Slot 整座切換」？（時間軸驗算）</h2>
+        <p class="text-sm text-slate-600 mb-3">
+          以下以 <strong>IMUT 峰值 350 UPH（每 51.4 秒裝滿 1 盤）</strong> 繪製 8 盤輪轉時間軸。當 A1 盤裝滿按下 240 秒計時後，剩餘 7 個層位（A2～B4）可連續吸收長達 <strong>360 秒</strong> 的來料，使 A1 盤亮綠燈後保有高達 <strong>+120 秒</strong> 的寬裕清空窗口（於 300 UPH 下更達 <strong>+180 秒</strong>），徹底杜絕回堵。
+        </p>
+
+        <div class="diagram-card">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">圖 4：8 盤輪轉時間軸（IMUT 峰值 350 UPH 極限壓力測試）</span>
+            <span class="text-xs text-emerald-700 font-bold">結論：5-Slot 盤次零回堵（+120s 餘裕）</span>
+          </div>
+          <div class="svg-container">
+            <svg viewBox="0 0 980 285" xmlns="http://www.w3.org/2000/svg">
+              <rect x="0" y="0" width="980" height="285" fill="#ffffff" rx="6"/>
+
+              <!-- Time Axis Header (0s to 450s mapped to x=110 to x=930 -> ~1.82 px/s) -->
+              <line x1="110" y1="36" x2="940" y2="36" stroke="#94a3b8" stroke-width="1.5"/>
+              <g font-size="10" fill="#475569" text-anchor="middle">
+                <text x="110" y="26">0s</text><line x1="110" y1="36" x2="110" y2="235" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+                <text x="204" y="26">51s</text><line x1="204" y1="36" x2="204" y2="235" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+                <text x="297" y="26">103s</text><line x1="297" y1="36" x2="297" y2="235" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+                <text x="484" y="26">206s</text><line x1="484" y1="36" x2="484" y2="235" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+                <text x="640" y="26" font-weight="700" fill="#059669">291s (A1綠燈)</text><line x1="640" y1="36" x2="640" y2="235" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 2"/>
+                <text x="859" y="26" font-weight="700" fill="#1e3a8a">411s (B4滿盤)</text><line x1="859" y1="36" x2="859" y2="235" stroke="#1e3a8a" stroke-width="1.5" stroke-dasharray="4 2"/>
+              </g>
+
+              <!-- Row Labels -->
+              <g font-size="10.5" font-weight="700" fill="#334155">
+                <text x="98" y="61" text-anchor="end">Rack 1 - A1</text>
+                <text x="98" y="87" text-anchor="end">Rack 1 - A2</text>
+                <text x="98" y="113" text-anchor="end">Rack 1 - A3</text>
+                <text x="98" y="139" text-anchor="end">Rack 1 - A4</text>
+                <text x="98" y="165" text-anchor="end">Rack 2 - B1</text>
+                <text x="98" y="191" text-anchor="end">Rack 2 - B2~B3</text>
+                <text x="98" y="217" text-anchor="end">Rack 2 - B4</text>
+              </g>
+
+              <!-- A1 Bar: Fill 0-51.4s (110..204), Wait 240s (204..640), Green Margin +120s (640..859), Next Cycle (859..940) -->
+              <rect x="110" y="47" width="94" height="20" fill="#f59e0b" rx="3"/>
+              <text x="157" y="61" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">裝5台(51s)</text>
+              <rect x="204" y="47" width="436" height="20" fill="#ef4444" rx="3"/>
+              <text x="422" y="61" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">紅燈強制靜置 240 秒（禁止取機）</text>
+              <rect x="640" y="47" width="219" height="20" fill="#10b981" rx="3"/>
+              <text x="749" y="61" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">綠燈清空緩衝 +120 秒！</text>
+              <rect x="859" y="47" width="75" height="20" fill="#f59e0b" opacity="0.65" rx="3"/>
+              <text x="896" y="61" text-anchor="middle" font-size="9" font-weight="700" fill="#ffffff">下輪入料</text>
+
+              <!-- A2 Bar: Fill 51.4-102.8s (204..297), Wait 240s (297..733), Green (733..940) -->
+              <rect x="204" y="73" width="93" height="20" fill="#f59e0b" rx="3"/>
+              <rect x="297" y="73" width="436" height="20" fill="#ef4444" opacity="0.85" rx="3"/>
+              <rect x="733" y="73" width="201" height="20" fill="#10b981" opacity="0.85" rx="3"/>
+
+              <!-- A3 Bar -->
+              <rect x="297" y="99" width="94" height="20" fill="#f59e0b" rx="3"/>
+              <rect x="391" y="99" width="436" height="20" fill="#ef4444" opacity="0.75" rx="3"/>
+              <rect x="827" y="99" width="107" height="20" fill="#10b981" opacity="0.85" rx="3"/>
+
+              <!-- A4 Bar -->
+              <rect x="391" y="125" width="93" height="20" fill="#f59e0b" rx="3"/>
+              <rect x="484" y="125" width="436" height="20" fill="#ef4444" opacity="0.65" rx="3"/>
+
+              <!-- B1 Bar -->
+              <rect x="484" y="151" width="94" height="20" fill="#f59e0b" rx="3"/>
+              <rect x="578" y="151" width="356" height="20" fill="#ef4444" opacity="0.55" rx="3"/>
+
+              <!-- B2~B3 Bar -->
+              <rect x="578" y="177" width="187" height="20" fill="#f59e0b" opacity="0.85" rx="3"/>
+              <text x="671" y="191" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">B2、B3 依序裝盤 (103s)</text>
+              <rect x="765" y="177" width="169" height="20" fill="#ef4444" opacity="0.45" rx="3"/>
+
+              <!-- B4 Bar -->
+              <rect x="765" y="203" width="94" height="20" fill="#f59e0b" rx="3"/>
+              <text x="812" y="217" text-anchor="middle" font-size="9" font-weight="700" fill="#ffffff">B4 滿盤</text>
+              <rect x="859" y="203" width="75" height="20" fill="#ef4444" opacity="0.4" rx="3"/>
+
+              <!-- Contrast Warning Box -->
+              <rect x="110" y="242" width="824" height="32" fill="#fef2f2" stroke="#fca5a5" rx="4"/>
+              <text x="522" y="262" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">對比警示：若改採「20-Slot 整座切換」，Rack B 於 350 UPH 僅 205.7 秒即滿載，較 Rack A 240 秒倒數提早 34.3 秒卡死，必然回堵 IMUT！</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Capacity & Manpower Analysis Table -->
+        <div class="grid md:grid-cols-2 gap-6 mt-5">
+          <div class="border border-slate-200 rounded-lg overflow-hidden">
+            <div class="bg-slate-800 text-white px-4 py-2.5 text-sm font-bold">產能與緩衝餘裕驗證表</div>
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-700 border-b">
+                <tr>
+                  <th class="px-3 py-2">工站／模組</th>
+                  <th class="px-3 py-2 text-center">100% 產能</th>
+                  <th class="px-3 py-2 text-center">85% OEE</th>
+                  <th class="px-3 py-2 text-center">UPH 300</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="px-3 py-2.5 font-medium">IMUT 自動化測站</td>
+                  <td class="px-3 py-2.5 text-center">350 UPH</td>
+                  <td class="px-3 py-2.5 text-center">—</td>
+                  <td class="px-3 py-2.5 text-center text-emerald-700 font-bold">PASS</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5 font-medium">2 座 5-Slot 緩衝架 (40 Slots)</td>
+                  <td class="px-3 py-2.5 text-center">533 UPH</td>
+                  <td class="px-3 py-2.5 text-center font-bold">453 UPH</td>
+                  <td class="px-3 py-2.5 text-center text-emerald-700 font-bold">PASS (+51%)</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5 font-medium">FQC-LOG 設備 (2 PC / 8 Slots)<br><span class="text-[10px] text-slate-500">Mars 30s + Handling 15s = 45s</span></td>
+                  <td class="px-3 py-2.5 text-center">640 UPH</td>
+                  <td class="px-3 py-2.5 text-center font-bold">544 UPH</td>
+                  <td class="px-3 py-2.5 text-center text-emerald-700 font-bold">PASS (+81%)</td>
+                </tr>
+                <tr class="bg-amber-50/70">
+                  <td class="px-3 py-2.5 font-medium">FQC-LOG 單名 OP (15s/台)</td>
+                  <td class="px-3 py-2.5 text-center text-rose-700 font-bold">240 UPH</td>
+                  <td class="px-3 py-2.5 text-center text-rose-700 font-bold">204 UPH</td>
+                  <td class="px-3 py-2.5 text-center text-amber-700 font-bold">需跨站支援</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="bg-emerald-50/60 border border-emerald-200 rounded-lg p-4 text-sm">
+            <h3 class="font-bold text-emerald-950 mb-2">人力配置與降本關鍵建議（Rack 前置後動線更短）</h3>
+            <ul class="space-y-2 text-xs text-slate-700 leading-relaxed list-disc pl-4">
+              <li><strong>緩衝 OP 負荷極低</strong>：Rack 前置於 COS2 之前後，緩衝 OP 僅需將綠燈盤送至緊鄰的 COS2 入料端（步行距離由 2~3m 再縮短至 <strong>&lt; 1.5m</strong>），每分鐘僅搬 1 盤，負荷率僅約 <strong>30%～35%</strong>。</li>
+              <li><strong>FQC-LOG 瓶頸辨識</strong>：若 FQC-LOG 的 15 秒 Handling 為「單台手機」耗時，則 1 名測試 OP 極限僅 240 UPH（85% OEE 下需 <strong>1.47 人</strong>）。</li>
+              <li><strong>彈性調度建議</strong>：因 COS2 緊鄰 FQC-LOG 且檢驗完可直接順流進站，現場可依實際 COS2 節拍評估由 <strong>緩衝 OP 或 COS2 人員支援 FQC-LOG 上下料</strong>，避免人力浪費；若 15 秒為 4 台一組批次 Handling，則單名 LOG OP 即可達 960 UPH。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6: BOM, Cost & Timeline -->
+      <section>
+        <h2 class="section-title">六、預估投資 BOM 清單與 4 週快速導入計畫</h2>
+        <div class="grid md:grid-cols-5 gap-6">
+          <div class="md:col-span-3 border border-slate-200 rounded-lg overflow-hidden">
+            <div class="bg-blue-950 text-white px-4 py-2.5 text-sm font-bold">硬體與防呆系統預估 BOM（USD）</div>
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-700 border-b">
+                <tr>
+                  <th class="px-3 py-2">項目名稱</th>
+                  <th class="px-3 py-2">規格說明</th>
+                  <th class="px-3 py-2 text-center">數量</th>
+                  <th class="px-3 py-2 text-right">預估費用 (USD)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="px-3 py-2 font-semibold">立式鋁擠型緩衝架</td>
+                  <td class="px-3 py-2 text-slate-600">400×560×1450mm，4層直插式，PEEK滑軌＋接地</td>
+                  <td class="px-3 py-2 text-center">2 座</td>
+                  <td class="px-3 py-2 text-right">$400 – $600</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2 font-semibold">5-Slot ESD 防刮盤</td>
+                  <td class="px-3 py-2 text-slate-600">540×240×35mm（適用 170×90×20mm，槽深 25mm，8用+2備）</td>
+                  <td class="px-3 py-2 text-center">10 個</td>
+                  <td class="px-3 py-2 text-right">$160 – $250</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2 font-semibold">8 通道按鈕計時盒</td>
+                  <td class="px-3 py-2 text-slate-600">獨立倒數 245s、紅綠雙色燈、蜂鳴器</td>
+                  <td class="px-3 py-2 text-center">1 套</td>
+                  <td class="px-3 py-2 text-right">$200 – $400</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2 font-semibold">流水線實體擋料板</td>
+                  <td class="px-3 py-2 text-slate-600">1.0m 緩衝區末端（COS2 前）截斷擋塊＋警示標貼</td>
+                  <td class="px-3 py-2 text-center">1 組</td>
+                  <td class="px-3 py-2 text-right">$50 – $100</td>
+                </tr>
+                <tr class="bg-blue-50/70 font-bold text-blue-950">
+                  <td class="px-3 py-2.5" colspan="3">硬體小計（較 40-Sensor 智能架 $3,000~$6,000 節省約 75%）</td>
+                  <td class="px-3 py-2.5 text-right text-sm">$810 – $1,350</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2 font-semibold text-emerald-800">MES 時間戳卡控</td>
+                  <td class="px-3 py-2 text-slate-600">IMUT 寫入關機時間＋Mars 讀前檢核 ≥240s</td>
+                  <td class="px-3 py-2 text-center">1 式</td>
+                  <td class="px-3 py-2 text-right text-emerald-700 font-semibold">內部開發 (~$500)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="md:col-span-2 border border-slate-200 rounded-lg p-4 bg-slate-50">
+            <h3 class="font-bold text-slate-900 text-sm mb-3">4 週快速導入里程碑</h3>
+            <div class="space-y-3 text-xs">
+              <div class="flex gap-3">
+                <span class="bg-blue-900 text-white font-bold px-2 py-0.5 rounded h-fit shrink-0">W1</span>
+                <div>
+                  <div class="font-bold text-slate-800">佈局確認與發包</div>
+                  <div class="text-slate-600">廠務確認 IMUT 後端 1m 緩衝區前置佈局與 COS2 前擋板位置；治具廠製作架體與 ESD 盤。</div>
+                </div>
+              </div>
+              <div class="flex gap-3">
+                <span class="bg-blue-700 text-white font-bold px-2 py-0.5 rounded h-fit shrink-0">W2</span>
+                <div>
+                  <div class="font-bold text-slate-800">電控組裝與 MES 腳本開發</div>
+                  <div class="text-slate-600">8 通道計時盒燒錄測試（誤差 ≤ ±1s）；SWTE 完成 MES 時間戳讀寫。</div>
+                </div>
+              </div>
+              <div class="flex gap-3">
+                <span class="bg-emerald-700 text-white font-bold px-2 py-0.5 rounded h-fit shrink-0">W3</span>
+                <div>
+                  <div class="font-bold text-slate-800">現場安裝與壓力驗收</div>
+                  <div class="text-slate-600">模擬 350 UPH 連續 2 小時零回堵；蓄意提早刷機驗證 100% 攔截；500 次取放無刮傷。</div>
+                </div>
+              </div>
+              <div class="flex gap-3">
+                <span class="bg-slate-800 text-white font-bold px-2 py-0.5 rounded h-fit shrink-0">W4</span>
+                <div>
+                  <div class="font-bold text-slate-800">OP 培訓與正式量產上線</div>
+                  <div class="text-slate-600">發行取放 SOP、完成 FQC 與緩衝區跨站支援演練並正式切換。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 7: Detailed 2D Engineering & Fabrication Drawings -->
+      <section class="page-break">
+        <h2 class="section-title">七、詳細機構與電控工程加工圖（Detailed 2D Fabrication Drawings）</h2>
+        <p class="text-sm text-slate-600 mb-4">
+          以下三套工程圖面已依據手機實際尺寸（<strong>170 × 90 × 20 mm</strong>）與現場 <code>1m</code> 緩衝空間完成公差與干涉校核，可直接作為發包給治具廠、CNC 加工廠與電控商之製作依據（單位：<strong>mm</strong>，未註明公差依 ISO 2768-m 執行）。
+        </p>
+
+        <!-- DRAWING A: 5-Slot ESD Tray Detailed CAD Drawing -->
+        <div class="diagram-card border-2 border-slate-300 bg-white">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-2 border-b border-slate-200">
+            <span class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">圖 A（DWG-01）：5-Slot ESD 防刮靜電盤 — 2D 精密加工圖（俯視圖 ＋ A-A 剖面圖）</span>
+            <span class="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-mono">MAT: ESD POM (10⁶~10⁹ Ω) + 3t ESD EVA | TOL: ±0.2mm</span>
+          </div>
+          <div class="svg-container">
+            <svg viewBox="0 0 980 460" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="cad-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                  <path d="M 0 2 L 10 5 L 0 8 z" fill="#1e3a8a"/>
+                </marker>
+                <pattern id="hatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="#64748b" stroke-width="1"/>
+                </pattern>
+              </defs>
+
+              <!-- Outer CAD Border -->
+              <rect x="6" y="6" width="968" height="448" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+              <rect x="12" y="12" width="956" height="436" fill="none" stroke="#334155" stroke-width="0.8"/>
+
+              <!-- TOP VIEW (Scaled: 540mm -> 540px, 240mm -> 240px; Origin at x=80, y=55) -->
+              <text x="80" y="34" font-size="11" font-weight="800" fill="#0f172a">俯視圖 (TOP VIEW) — 1:1 比例標註</text>
+
+              <!-- Overall Length Dimension 540±0.5 -->
+              <line x1="80" y1="42" x2="80" y2="55" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="620" y1="42" x2="620" y2="55" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="82" y1="46" x2="618" y2="46" stroke="#1e3a8a" stroke-width="1" marker-start="url(#cad-arr)" marker-end="url(#cad-arr)"/>
+              <rect x="305" y="37" width="90" height="16" fill="#ffffff"/>
+              <text x="350" y="49" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">540.0 ±0.5</text>
+
+              <!-- Overall Width Dimension 240±0.5 -->
+              <line x1="50" y1="55" x2="80" y2="55" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="50" y1="295" x2="80" y2="295" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="58" y1="57" x2="58" y2="293" stroke="#1e3a8a" stroke-width="1" marker-start="url(#cad-arr)" marker-end="url(#cad-arr)"/>
+              <rect x="26" y="158" width="44" height="34" fill="#ffffff"/>
+              <text x="48" y="172" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">240.0</text>
+              <text x="48" y="185" text-anchor="middle" font-size="9" fill="#1e3a8a">±0.5</text>
+
+              <!-- Tray Outer Body (540 x 240) -->
+              <rect x="80" y="55" width="540" height="240" fill="#f8fafc" stroke="#0f172a" stroke-width="2" rx="6"/>
+              <!-- Ergonomic Handle Cutouts Left & Right -->
+              <rect x="80" y="135" width="7" height="80" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>
+              <rect x="613" y="135" width="7" height="80" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>
+
+              <!-- 5 Slots: Wall=10, SlotW=96, Rib=10 (Pitch=106); SlotH=176, Top/Bot margin=32 -->
+              <!-- Slot 1 (x=90..186, y=87..263) -->
+              <g stroke="#0f172a" stroke-width="1.4">
+                <!-- Slot 1 -->
+                <rect x="90" y="87" width="96" height="176" fill="#e2e8f0" rx="5"/>
+                <rect x="105" y="99" width="66" height="45" fill="#cbd5e1" stroke="#64748b" stroke-dasharray="3 2" rx="3"/>
+                <path d="M 123 87 A 15 15 0 0 1 153 87" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+                <path d="M 123 263 A 15 15 0 0 0 153 263" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+                <!-- Slot 2 (x=196..292) -->
+                <rect x="196" y="87" width="96" height="176" fill="#e2e8f0" rx="5"/>
+                <rect x="211" y="99" width="66" height="45" fill="#cbd5e1" stroke="#64748b" stroke-dasharray="3 2" rx="3"/>
+                <path d="M 229 87 A 15 15 0 0 1 259 87" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+                <path d="M 229 263 A 15 15 0 0 0 259 263" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+                <!-- Slot 3 (x=302..398) -->
+                <rect x="302" y="87" width="96" height="176" fill="#e2e8f0" rx="5"/>
+                <rect x="317" y="99" width="66" height="45" fill="#cbd5e1" stroke="#64748b" stroke-dasharray="3 2" rx="3"/>
+                <path d="M 335 87 A 15 15 0 0 1 365 87" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+                <path d="M 335 263 A 15 15 0 0 0 365 263" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+                <!-- Slot 4 (x=408..504) -->
+                <rect x="408" y="87" width="96" height="176" fill="#e2e8f0" rx="5"/>
+                <rect x="423" y="99" width="66" height="45" fill="#cbd5e1" stroke="#64748b" stroke-dasharray="3 2" rx="3"/>
+                <path d="M 441 87 A 15 15 0 0 1 471 87" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+                <path d="M 441 263 A 15 15 0 0 0 471 263" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+                <!-- Slot 5 (x=514..610) -->
+                <rect x="514" y="87" width="96" height="176" fill="#e2e8f0" rx="5"/>
+                <rect x="529" y="99" width="66" height="45" fill="#cbd5e1" stroke="#64748b" stroke-dasharray="3 2" rx="3"/>
+                <path d="M 547 87 A 15 15 0 0 1 577 87" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+                <path d="M 547 263 A 15 15 0 0 0 577 263" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+              </g>
+
+              <!-- Internal Slot Labels & Dimensions -->
+              <text x="138" y="125" text-anchor="middle" font-size="8.5" fill="#475569">鏡頭避位槽</text>
+              <text x="138" y="137" text-anchor="middle" font-size="8" fill="#64748b">66×45×深4</text>
+              <text x="138" y="185" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">SLOT 1</text>
+              <text x="244" y="185" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">SLOT 2</text>
+              <text x="350" y="185" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">SLOT 3</text>
+              <text x="456" y="185" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">SLOT 4</text>
+              <text x="562" y="185" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">SLOT 5</text>
+
+              <!-- Slot Width 96±0.2 & Pitch 106 & Wall 10 -->
+              <line x1="90" y1="222" x2="186" y2="222" stroke="#1e3a8a" stroke-width="1" marker-start="url(#cad-arr)" marker-end="url(#cad-arr)"/>
+              <text x="138" y="218" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">96.0 ±0.2</text>
+
+              <!-- Pitch 106 -->
+              <line x1="244" y1="263" x2="244" y2="314" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="350" y1="263" x2="350" y2="314" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="246" y1="308" x2="348" y2="308" stroke="#1e3a8a" stroke-width="1" marker-start="url(#cad-arr)" marker-end="url(#cad-arr)"/>
+              <text x="297" y="305" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">PITCH 106.0 (4×)</text>
+
+              <!-- Rib 10mm callout -->
+              <line x1="186" y1="263" x2="186" y2="314" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="196" y1="263" x2="196" y2="314" stroke="#1e3a8a" stroke-width="0.8"/>
+              <text x="191" y="325" text-anchor="middle" font-size="9" font-weight="700" fill="#1e3a8a">隔肋 10.0 (6×)</text>
+
+              <!-- Slot Height 176±0.2 on Right Side -->
+              <line x1="610" y1="87" x2="652" y2="87" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="610" y1="263" x2="652" y2="263" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="642" y1="89" x2="642" y2="261" stroke="#1e3a8a" stroke-width="1" marker-start="url(#cad-arr)" marker-end="url(#cad-arr)"/>
+              <rect x="625" y="160" width="38" height="28" fill="#ffffff"/>
+              <text x="644" y="173" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">176.0</text>
+              <text x="644" y="185" text-anchor="middle" font-size="8.5" fill="#1e3a8a">±0.2</text>
+
+              <!-- Margin 32mm callout -->
+              <line x1="620" y1="55" x2="652" y2="55" stroke="#1e3a8a" stroke-width="0.8"/>
+              <text x="646" y="75" text-anchor="middle" font-size="9" font-weight="700" fill="#1e3a8a">32.0</text>
+
+              <!-- Section A-A Cutting Plane Line -->
+              <line x1="68" y1="175" x2="634" y2="175" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="14 4 3 4"/>
+              <text x="66" y="169" font-size="11" font-weight="800" fill="#dc2626">A</text>
+              <text x="627" y="169" font-size="11" font-weight="800" fill="#dc2626">A</text>
+
+              <!-- SECTION A-A (Bottom Left, x=80..620, y=355..415) -->
+              <text x="80" y="346" font-size="11" font-weight="800" fill="#dc2626">剖面圖 SECTION A-A（放大檢視槽深與防刮泡棉結構）</text>
+              <!-- Cross-section profile (Total H=35mm -> 56px; Base=10mm -> 16px; Pocket=25mm -> 40px) -->
+              <path d="M 80 358 L 90 358 L 90 398 L 186 398 L 186 358 L 196 358 L 196 398 L 292 398 L 292 358 L 302 358 L 302 398 L 398 398 L 398 358 L 408 358 L 408 398 L 504 398 L 504 358 L 514 358 L 514 398 L 610 398 L 610 358 L 620 358 L 620 414 L 80 414 Z" fill="url(#hatch)" stroke="#0f172a" stroke-width="1.6"/>
+              <!-- 3mm ESD EVA Pad at bottom of Slot 1 & 2 -->
+              <rect x="91" y="393" width="94" height="5" fill="#10b981"/>
+              <!-- Ghost DUT (20mm thick = 32px) inside Slot 1 showing 5mm clearance below rim -->
+              <rect x="95" y="366" width="86" height="27" fill="#3b82f6" fill-opacity="0.22" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="3 2" rx="2"/>
+              <text x="138" y="383" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e3a8a">DUT (厚 20mm)</text>
+
+              <!-- Height dimensions on Section A-A -->
+              <line x1="620" y1="358" x2="650" y2="358" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="620" y1="414" x2="650" y2="414" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="642" y1="360" x2="642" y2="412" stroke="#1e3a8a" stroke-width="1" marker-start="url(#cad-arr)" marker-end="url(#cad-arr)"/>
+              <text x="652" y="390" font-size="9.5" font-weight="700" fill="#1e3a8a">總高 35.0</text>
+              <text x="244" y="382" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1e3a8a">槽深 25.0 ±0.2</text>
+              <text x="350" y="382" text-anchor="middle" font-size="8.5" fill="#047857">底層貼 3t ESD EVA</text>
+              <text x="456" y="382" text-anchor="middle" font-size="8.5" fill="#475569">盤緣高出機身 5mm</text>
+              <text x="80" y="432" font-size="9" fill="#475569">註：所有槽口上緣倒角 C2.0×45°，內角圓角 R5.0，底面預留 4 處防疊合定位凸點。</text>
+
+              <!-- RIGHT SIDE: ENGINEERING NOTES & CAD TITLE BLOCK -->
+              <rect x="692" y="26" width="264" height="252" fill="#f8fafc" stroke="#334155" stroke-width="1.2"/>
+              <rect x="692" y="26" width="264" height="24" fill="#1e3a8a"/>
+              <text x="824" y="42" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">技術要求與加工規範 (NOTES)</text>
+              <g font-size="9.5" fill="#1e293b">
+                <text x="702" y="68">1. 主體材質：黑色抗靜電 POM 或電木</text>
+                <text x="714" y="83" fill="#475569">表面阻抗須符合 10⁶ ~ 10⁹ Ω。</text>
+                <text x="702" y="103">2. 槽底內襯：3mm 黑色防靜電 EVA 泡棉</text>
+                <text x="714" y="118" fill="#475569">採環保耐溶劑背膠貼合，無殘膠起翹。</text>
+                <text x="702" y="138">3. 適用機型：DUT 170 × 90 × 20 mm</text>
+                <text x="714" y="153" fill="#475569">單邊間隙 3.0mm，便於單手快速取放。</text>
+                <text x="702" y="173">4. 入口防刮：所有接觸邊去毛邊，倒角</text>
+                <text x="714" y="188" fill="#475569">C2.0×45°，內角 R5.0 避開手機 R 角。</text>
+                <text x="702" y="208">5. 雷雕編號：於盤身正面刻記 TRAY-01</text>
+                <text x="714" y="223" fill="#475569">~ TRAY-10（字高 8mm 白字）便於追溯。</text>
+                <text x="702" y="243">6. 驗收標準：滿載 5 台實機反覆推入架</text>
+                <text x="714" y="258" fill="#475569">體 500 次無卡滯、手機零外觀刮傷。</text>
+              </g>
+
+              <!-- Standard CAD Title Block -->
+              <rect x="692" y="292" width="264" height="144" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+              <line x1="692" y1="322" x2="956" y2="322" stroke="#0f172a" stroke-width="1"/>
+              <line x1="692" y1="352" x2="956" y2="352" stroke="#0f172a" stroke-width="1"/>
+              <line x1="692" y1="382" x2="956" y2="382" stroke="#0f172a" stroke-width="1"/>
+              <line x1="692" y1="410" x2="956" y2="410" stroke="#0f172a" stroke-width="1"/>
+              <line x1="780" y1="322" x2="780" y2="436" stroke="#0f172a" stroke-width="1"/>
+              <line x1="868" y1="352" x2="868" y2="436" stroke="#0f172a" stroke-width="1"/>
+
+              <text x="824" y="311" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">5-SLOT ESD 靜電緩衝盤 加工圖</text>
+              <text x="700" y="341" font-size="9" fill="#475569">圖號 DWG NO.</text><text x="788" y="341" font-size="10" font-weight="700" fill="#1e3a8a">4MT5-BUF-TRAY-01</text>
+              <text x="700" y="371" font-size="9" fill="#475569">單位 UNIT</text><text x="788" y="371" font-size="9.5" font-weight="700">mm</text><text x="876" y="371" font-size="9">比例 1:5</text>
+              <text x="700" y="399" font-size="9" fill="#475569">投影法 PROJ</text><text x="788" y="399" font-size="9.5">第三角法</text><text x="876" y="399" font-size="9">數量 10 PCS</text>
+              <text x="700" y="427" font-size="9" fill="#475569">版本 REV</text><text x="788" y="427" font-size="9.5" font-weight="700">Rev 2.0</text><text x="876" y="427" font-size="9">ISO 2768-m</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- DRAWING B: Vertical 4-Tier Rack Assembly CAD Drawing -->
+        <div class="diagram-card border-2 border-slate-300 bg-white page-break">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-2 border-b border-slate-200">
+            <span class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">圖 B（DWG-02）：立式 4 層 20-Slot 緩衝架 — 2D 裝配工程圖（正視／側視／滑軌局部放大）</span>
+            <span class="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-mono">FRAME: 3030 AL-6063 | RAIL: ESD PEEK | SIZE: 400W×580D×1450H</span>
+          </div>
+          <div class="svg-container">
+            <svg viewBox="0 0 980 450" xmlns="http://www.w3.org/2000/svg">
+              <rect x="6" y="6" width="968" height="438" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+              <rect x="12" y="12" width="956" height="426" fill="none" stroke="#334155" stroke-width="0.8"/>
+
+              <!-- FRONT ASSEMBLY VIEW (x=85..285 -> 200px = 400mm; y=50..412 -> 362px = 1450mm -> 0.25 px/mm) -->
+              <text x="185" y="32" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">正視裝配圖 (FRONT ASSEMBLY)</text>
+
+              <!-- Width 400mm -->
+              <line x1="85" y1="38" x2="85" y2="50" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="285" y1="38" x2="285" y2="50" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="87" y1="42" x2="283" y2="42" stroke="#1e3a8a" stroke-width="1" marker-start="url(#cad-arr)" marker-end="url(#cad-arr)"/>
+              <rect x="160" y="35" width="50" height="13" fill="#ffffff"/>
+              <text x="185" y="45" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">400.0</text>
+
+              <!-- Total Height 1450mm -->
+              <line x1="40" y1="50" x2="85" y2="50" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="40" y1="412" x2="85" y2="412" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="48" y1="52" x2="48" y2="410" stroke="#1e3a8a" stroke-width="1" marker-start="url(#cad-arr)" marker-end="url(#cad-arr)"/>
+              <rect x="24" y="218" width="42" height="24" fill="#ffffff"/>
+              <text x="45" y="233" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">1450</text>
+
+              <!-- 3030 Extrusion Frame (15px = 30mm posts) -->
+              <rect x="85" y="50" width="15" height="343" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
+              <rect x="270" y="50" width="15" height="343" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
+              <rect x="100" y="50" width="170" height="15" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
+              <rect x="100" y="378" width="170" height="15" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
+
+              <!-- Right 60mm (30px) Control & Wire Duct Column inside frame (x=240..270) -->
+              <rect x="240" y="65" width="30" height="245" fill="#1e293b" stroke="#0f172a" stroke-width="1"/>
+
+              <!-- 4 Tiers (Pitch 220mm = 55px; y=90, 145, 200, 255) -->
+              <!-- Tier 1 (A1) -->
+              <rect x="100" y="102" width="140" height="10" fill="#94a3b8" stroke="#0f172a" stroke-width="1"/>
+              <rect x="110" y="84" width="120" height="18" fill="#fef08a" stroke="#ca8a04" stroke-width="1.2"/>
+              <text x="170" y="96" text-anchor="middle" font-size="8.5" font-weight="700" fill="#713f12">TRAY A1 (240W)</text>
+              <circle cx="255" cy="93" r="5" fill="#10b981" stroke="#ffffff" stroke-width="1"/>
+              <!-- Tier 2 (A2) -->
+              <rect x="100" y="157" width="140" height="10" fill="#94a3b8" stroke="#0f172a" stroke-width="1"/>
+              <rect x="110" y="139" width="120" height="18" fill="#fef08a" stroke="#ca8a04" stroke-width="1.2"/>
+              <text x="170" y="151" text-anchor="middle" font-size="8.5" font-weight="700" fill="#713f12">TRAY A2</text>
+              <circle cx="255" cy="148" r="5" fill="#ef4444" stroke="#ffffff" stroke-width="1"/>
+              <!-- Tier 3 (A3) -->
+              <rect x="100" y="212" width="140" height="10" fill="#94a3b8" stroke="#0f172a" stroke-width="1"/>
+              <rect x="110" y="194" width="120" height="18" fill="#fef08a" stroke="#ca8a04" stroke-width="1.2"/>
+              <text x="170" y="206" text-anchor="middle" font-size="8.5" font-weight="700" fill="#713f12">TRAY A3</text>
+              <circle cx="255" cy="203" r="5" fill="#ef4444" stroke="#ffffff" stroke-width="1"/>
+              <!-- Tier 4 (A4) -->
+              <rect x="100" y="267" width="140" height="10" fill="#94a3b8" stroke="#0f172a" stroke-width="1"/>
+              <rect x="110" y="249" width="120" height="18" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="3 2"/>
+              <text x="170" y="261" text-anchor="middle" font-size="8.5" fill="#64748b">TRAY A4</text>
+              <circle cx="255" cy="258" r="5" fill="#94a3b8" stroke="#ffffff" stroke-width="1"/>
+
+              <!-- Empty Tray Return Bin at Bottom -->
+              <rect x="100" y="310" width="170" height="68" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="4 2"/>
+              <text x="185" y="346" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">空盤暫存區</text>
+              <text x="185" y="359" text-anchor="middle" font-size="8" fill="#64748b">ESD 接地端 (1MΩ)</text>
+
+              <!-- 4 Leveling Casters (75mm = 19px) -->
+              <rect x="87" y="393" width="16" height="19" fill="#334155" rx="2"/>
+              <rect x="267" y="393" width="16" height="19" fill="#334155" rx="2"/>
+
+              <!-- Pitch Dimensions between Front & Side -->
+              <line x1="285" y1="107" x2="322" y2="107" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="285" y1="162" x2="322" y2="162" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="285" y1="272" x2="322" y2="272" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="285" y1="412" x2="322" y2="412" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="312" y1="109" x2="312" y2="160" stroke="#1e3a8a" stroke-width="1" marker-start="url(#cad-arr)" marker-end="url(#cad-arr)"/>
+              <text x="336" y="138" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">220</text>
+              <text x="336" y="150" text-anchor="middle" font-size="8" fill="#475569">(3×)</text>
+              <line x1="312" y1="274" x2="312" y2="410" stroke="#1e3a8a" stroke-width="1" marker-start="url(#cad-arr)" marker-end="url(#cad-arr)"/>
+              <text x="336" y="346" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1e3a8a">690</text>
+
+              <!-- SIDE SECTION VIEW (x=385..617 -> 232px = 580mm depth) -->
+              <text x="501" y="32" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">側視剖面圖 (SIDE SECTION)</text>
+
+              <!-- Depth 580mm -->
+              <line x1="385" y1="38" x2="385" y2="50" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="617" y1="38" x2="617" y2="50" stroke="#1e3a8a" stroke-width="0.8"/>
+              <line x1="387" y1="42" x2="615" y2="42" stroke="#1e3a8a" stroke-width="1" marker-start="url(#cad-arr)" marker-end="url(#cad-arr)"/>
+              <rect x="470" y="35" width="62" height="13" fill="#ffffff"/>
+              <text x="501" y="45" text-anchor="middle" font-size="10" font-weight="700" fill="#1e3a8a">580.0 總深</text>
+
+              <!-- Side Frame -->
+              <rect x="385" y="50" width="15" height="343" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
+              <rect x="602" y="50" width="15" height="343" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
+              <rect x="400" y="50" width="202" height="15" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
+              <rect x="400" y="378" width="202" height="15" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
+
+              <!-- 4 Tilted PEEK Rails (3 deg downward towards rear) + Rear PU Stopper -->
+              <g>
+                <line x1="398" y1="100" x2="600" y2="112" stroke="#0f172a" stroke-width="4"/>
+                <rect x="594" y="84" width="8" height="28" fill="#dc2626" rx="1"/>
+                <line x1="398" y1="155" x2="600" y2="167" stroke="#0f172a" stroke-width="4"/>
+                <rect x="594" y="139" width="8" height="28" fill="#dc2626" rx="1"/>
+                <line x1="398" y1="210" x2="600" y2="222" stroke="#0f172a" stroke-width="4"/>
+                <rect x="594" y="194" width="8" height="28" fill="#dc2626" rx="1"/>
+                <line x1="398" y1="265" x2="600" y2="277" stroke="#0f172a" stroke-width="4"/>
+                <rect x="594" y="249" width="8" height="28" fill="#dc2626" rx="1"/>
+              </g>
+              <!-- Tray inserted ghost on Tier 1 -->
+              <polygon points="390,82 592,94 592,108 390,96" fill="#fef08a" fill-opacity="0.7" stroke="#ca8a04" stroke-width="1.2"/>
+              <text x="492" y="80" text-anchor="middle" font-size="9" font-weight="700" fill="#b45309">540mm 直插深盤（內傾 3° 防滑出）</text>
+              <text x="548" y="132" text-anchor="middle" font-size="8.5" font-weight="700" fill="#dc2626">後側 PU 緩衝止擋塊</text>
+
+              <!-- Control Box Side Mount Callout -->
+              <rect x="617" y="120" width="24" height="75" fill="#0f172a" rx="2"/>
+              <text x="646" y="155" font-size="8.5" font-weight="700" fill="#0f172a">8-CH 計時盒</text>
+              <text x="646" y="167" font-size="8" fill="#475569">側掛安裝位</text>
+
+              <!-- Side Casters -->
+              <rect x="387" y="393" width="16" height="19" fill="#334155" rx="2"/>
+              <rect x="599" y="393" width="16" height="19" fill="#334155" rx="2"/>
+
+              <!-- DETAIL B: PEEK RAIL CROSS-SECTION (Top Right, x=695..955, y=30..225) -->
+              <rect x="695" y="28" width="260" height="200" fill="#f8fafc" stroke="#1e3a8a" stroke-width="1.4" rx="4"/>
+              <rect x="695" y="28" width="260" height="22" fill="#1e3a8a"/>
+              <text x="825" y="43" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">局部放大 DETAIL B：PEEK 滑軌與間隙校核</text>
+
+              <!-- 3030 Post Left & Right + L-Shape PEEK Rail + Tray -->
+              <rect x="712" y="75" width="24" height="115" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.2"/>
+              <text x="724" y="136" text-anchor="middle" font-size="8" font-weight="700" transform="rotate(-90 724 136)">3030 立柱</text>
+              <!-- PEEK L-Rail -->
+              <path d="M 736 105 L 750 105 L 750 148 L 774 148 L 774 162 L 736 162 Z" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+              <text x="755" y="176" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">PEEK L型軌</text>
+              <!-- Tray Resting on Rail -->
+              <rect x="756" y="114" width="128" height="33" fill="#fef08a" stroke="#ca8a04" stroke-width="1.4"/>
+              <text x="820" y="134" text-anchor="middle" font-size="9.5" font-weight="700" fill="#713f12">ESD 盤 (寬 240mm)</text>
+              <!-- Clearance Callout 2.0mm -->
+              <line x1="750" y1="88" x2="756" y2="88" stroke="#dc2626" stroke-width="1.2"/>
+              <text x="765" y="84" font-size="8.5" font-weight="700" fill="#dc2626">單邊滑動間隙 2.0mm</text>
+              <!-- Right Rail + 60mm Wire Duct -->
+              <path d="M 890 105 L 904 105 L 904 162 L 866 162 L 866 148 L 890 148 Z" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+              <rect x="904" y="75" width="38" height="115" fill="#1e293b" stroke="#0f172a"/>
+              <text x="923" y="135" text-anchor="middle" font-size="8" fill="#93c5fd" transform="rotate(-90 923 135)">60mm 線槽柱</text>
+
+              <text x="825" y="216" text-anchor="middle" font-size="8.5" fill="#475569">內淨寬 340 = 240(盤) + 4(間隙) + 36(雙軌) + 60(按鍵柱)</text>
+
+              <!-- Rack Title Block (Bottom Right) -->
+              <rect x="695" y="242" width="260" height="184" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+              <line x1="695" y1="272" x2="955" y2="272" stroke="#0f172a" stroke-width="1"/>
+              <line x1="695" y1="302" x2="955" y2="302" stroke="#0f172a" stroke-width="1"/>
+              <line x1="695" y1="358" x2="955" y2="358" stroke="#0f172a" stroke-width="1"/>
+              <line x1="695" y1="392" x2="955" y2="392" stroke="#0f172a" stroke-width="1"/>
+              <line x1="785" y1="358" x2="785" y2="426" stroke="#0f172a" stroke-width="1"/>
+              <text x="825" y="261" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">立式 4 層 20-SLOT 緩衝架 裝配圖</text>
+              <text x="703" y="291" font-size="9.5" font-weight="700" fill="#1e3a8a">圖號：4MT5-BUF-RACK-02（共製作 2 座）</text>
+              <g font-size="8.8" fill="#334155">
+                <text x="703" y="318">• 主架體：3030 陽極鋁擠型（承重 ≥ 80 kg）</text>
+                <text x="703" y="333">• 腳輪：Ø50 防靜電煞車萬向輪 × 4（帶水平腳杯）</text>
+                <text x="703" y="348">• 防靜電：架體跨接導通，接地阻抗 &lt; 10⁹ Ω</text>
+              </g>
+              <text x="703" y="379" font-size="9" fill="#475569">尺寸 SIZE</text><text x="793" y="379" font-size="9.5" font-weight="700">400W × 580D × 1450H</text>
+              <text x="703" y="413" font-size="9" fill="#475569">版本 REV</text><text x="793" y="413" font-size="9.5" font-weight="700">Rev 2.0 (2 座併寬 800mm)</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- DRAWING C: 8-Channel Control Box Panel & Wiring Schematic -->
+        <div class="diagram-card border-2 border-slate-300 bg-white">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-2 border-b border-slate-200">
+            <span class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">圖 C（DWG-03）：8 通道獨立倒數計時控制盒 — 面板開孔與電控接線原理圖</span>
+            <span class="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-mono">ENCLOSURE: SPCC 1.5t (260×160×80mm) | PWR: DC 24V / 50W</span>
+          </div>
+          <div class="svg-container">
+            <svg viewBox="0 0 980 350" xmlns="http://www.w3.org/2000/svg">
+              <rect x="6" y="6" width="968" height="338" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+              <rect x="12" y="12" width="956" height="326" fill="none" stroke="#334155" stroke-width="0.8"/>
+
+              <!-- LEFT: FRONT PANEL CUTOUT DRAWING (260x160mm -> 312x192px) -->
+              <text x="190" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">控制盒面板開孔圖 (260W × 160H × 80D mm)</text>
+              <rect x="34" y="54" width="312" height="192" fill="#0f172a" stroke="#334155" stroke-width="2" rx="6"/>
+              <!-- Mounting Ears -->
+              <rect x="22" y="70" width="12" height="24" fill="#64748b" rx="2"/><circle cx="28" cy="82" r="3" fill="#ffffff"/>
+              <rect x="22" y="206" width="12" height="24" fill="#64748b" rx="2"/><circle cx="28" cy="218" r="3" fill="#ffffff"/>
+              <rect x="346" y="70" width="12" height="24" fill="#64748b" rx="2"/><circle cx="352" cy="82" r="3" fill="#ffffff"/>
+              <rect x="346" y="206" width="12" height="24" fill="#64748b" rx="2"/><circle cx="352" cy="218" r="3" fill="#ffffff"/>
+
+              <!-- 8 Display Windows (2 rows x 4 cols) -->
+              <g font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">
+                <rect x="50" y="70" width="60" height="34" fill="#1e293b" stroke="#10b981" stroke-width="1.5" rx="3"/><text x="80" y="83" font-size="8" fill="#94a3b8">CH1 (A1)</text><text x="80" y="98" fill="#34d399">00:00</text>
+                <rect x="122" y="70" width="60" height="34" fill="#1e293b" stroke="#ef4444" stroke-width="1.5" rx="3"/><text x="152" y="83" font-size="8" fill="#94a3b8">CH2 (A2)</text><text x="152" y="98" fill="#f87171">01:25</text>
+                <rect x="194" y="70" width="60" height="34" fill="#1e293b" stroke="#ef4444" stroke-width="1.5" rx="3"/><text x="224" y="83" font-size="8" fill="#94a3b8">CH3 (A3)</text><text x="224" y="98" fill="#f87171">02:40</text>
+                <rect x="266" y="70" width="60" height="34" fill="#1e293b" stroke="#475569" stroke-width="1.5" rx="3"/><text x="296" y="83" font-size="8" fill="#94a3b8">CH4 (A4)</text><text x="296" y="98" fill="#94a3b8">04:05</text>
+
+                <rect x="50" y="118" width="60" height="34" fill="#1e293b" stroke="#475569" stroke-width="1.5" rx="3"/><text x="80" y="131" font-size="8" fill="#94a3b8">CH5 (B1)</text><text x="80" y="146" fill="#94a3b8">04:05</text>
+                <rect x="122" y="118" width="60" height="34" fill="#1e293b" stroke="#475569" stroke-width="1.5" rx="3"/><text x="152" y="131" font-size="8" fill="#94a3b8">CH6 (B2)</text><text x="152" y="146" fill="#94a3b8">04:05</text>
+                <rect x="194" y="118" width="60" height="34" fill="#1e293b" stroke="#475569" stroke-width="1.5" rx="3"/><text x="224" y="131" font-size="8" fill="#94a3b8">CH7 (B3)</text><text x="224" y="146" fill="#94a3b8">04:05</text>
+                <rect x="266" y="118" width="60" height="34" fill="#1e293b" stroke="#475569" stroke-width="1.5" rx="3"/><text x="296" y="131" font-size="8" fill="#94a3b8">CH8 (B4)</text><text x="296" y="146" fill="#94a3b8">04:05</text>
+              </g>
+
+              <!-- Bottom Row: DIP Switch, Buzzer, Power Switch, Fuse -->
+              <rect x="50" y="172" width="84" height="54" fill="#1e293b" stroke="#3b82f6" rx="3"/>
+              <text x="92" y="187" text-anchor="middle" font-size="8.5" font-weight="700" fill="#93c5fd">時間撥碼 DIP</text>
+              <text x="92" y="201" text-anchor="middle" font-size="7.5" fill="#cbd5e1">240/245/250/300s</text>
+              <text x="92" y="216" text-anchor="middle" font-size="7.5" fill="#34d399">預設：245s</text>
+
+              <circle cx="172" cy="199" r="18" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+              <text x="172" y="202" text-anchor="middle" font-size="8" font-weight="700" fill="#ffffff">蜂鳴器</text>
+
+              <rect x="212" y="178" width="52" height="42" fill="#dc2626" rx="3"/>
+              <text x="238" y="197" text-anchor="middle" font-size="8.5" font-weight="700" fill="#ffffff">電源開關</text>
+              <text x="238" y="210" text-anchor="middle" font-size="7.5" fill="#fecaca">24V DC</text>
+
+              <circle cx="300" cy="199" r="14" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+              <text x="300" y="202" text-anchor="middle" font-size="8" font-weight="700" fill="#ffffff">FUSE</text>
+
+              <!-- Bottom Connector Note -->
+              <rect x="34" y="260" width="312" height="62" fill="#f8fafc" stroke="#cbd5e1" rx="4"/>
+              <text x="44" y="277" font-size="9" font-weight="700" fill="#0f172a">底部快拆航空接頭定義（GX16-4 × 8 組，防呆免焊維護）：</text>
+              <text x="44" y="294" font-size="8.5" font-family="monospace" fill="#1e3a8a">Pin1: +24V 共陽 | Pin2: Start 鍵訊號 (GND 觸發)</text>
+              <text x="44" y="310" font-size="8.5" font-family="monospace" fill="#1e3a8a">Pin3: 紅燈 (R-) | Pin4: 綠燈 (G-)</text>
+
+              <!-- RIGHT: ELECTRICAL WIRING BLOCK DIAGRAM -->
+              <text x="665" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">電控系統接線原理與防誤觸安全架構</text>
+
+              <!-- Power Supply -->
+              <rect x="392" y="56" width="130" height="58" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" rx="4"/>
+              <text x="457" y="75" text-anchor="middle" font-size="9.5" font-weight="800" fill="#92400e">明緯 LRS-50-24</text>
+              <text x="457" y="90" text-anchor="middle" font-size="8.5" fill="#78350f">AC 110/220V → DC 24V</text>
+              <text x="457" y="103" text-anchor="middle" font-size="8" fill="#b45309">降壓模組 → 5V/3.3V</text>
+
+              <!-- Input Isolation -->
+              <rect x="392" y="138" width="130" height="68" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" rx="4"/>
+              <text x="457" y="157" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1e3a8a">8 路光耦隔離輸入</text>
+              <text x="457" y="172" text-anchor="middle" font-size="8.5" fill="#1e40af">PC817 ＋ RC 硬體去抖</text>
+              <text x="457" y="186" text-anchor="middle" font-size="8" fill="#3b82f6">接 8 顆 Ø16mm Start 鍵</text>
+              <text x="457" y="198" text-anchor="middle" font-size="8" fill="#dc2626">倒數中短按鎖定無效</text>
+
+              <!-- Core MCU -->
+              <rect x="568" y="88" width="150" height="126" fill="#0f172a" stroke="#1e3a8a" stroke-width="2" rx="6"/>
+              <text x="643" y="112" text-anchor="middle" font-size="10.5" font-weight="800" fill="#93c5fd">工業級 MCU 核心</text>
+              <text x="643" y="128" text-anchor="middle" font-size="8.5" fill="#e2e8f0">STM32F103 / 簡易 PLC</text>
+              <line x1="582" y1="138" x2="704" y2="138" stroke="#334155"/>
+              <text x="643" y="154" text-anchor="middle" font-size="8.5" fill="#34d399">• 外部高精度晶振 (±1s)</text>
+              <text x="643" y="169" text-anchor="middle" font-size="8.5" fill="#34d399">• 8 通道獨立平行計時</text>
+              <text x="643" y="184" text-anchor="middle" font-size="8.5" fill="#fbbf24">• 長按 ≥3s 強制復歸</text>
+              <text x="643" y="199" text-anchor="middle" font-size="8.5" fill="#f87171">• 斷電復電強制全滅燈</text>
+
+              <!-- Output Drivers -->
+              <rect x="765" y="56" width="185" height="62" fill="#ecfdf5" stroke="#059669" stroke-width="1.5" rx="4"/>
+              <text x="857" y="75" text-anchor="middle" font-size="9.5" font-weight="800" fill="#065f46">16 路 MOSFET / ULN2803</text>
+              <text x="857" y="90" text-anchor="middle" font-size="8.5" fill="#047857">驅動 8 層 24V 紅/綠雙色燈條</text>
+              <text x="857" y="104" text-anchor="middle" font-size="8" fill="#065f46">逾 10 分鐘綠燈慢閃提醒 FIFO</text>
+
+              <rect x="765" y="132" width="185" height="46" fill="#f8fafc" stroke="#475569" stroke-width="1.5" rx="4"/>
+              <text x="857" y="151" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f172a">MAX7219 / TM1637 驅動</text>
+              <text x="857" y="166" text-anchor="middle" font-size="8.5" fill="#475569">串列驅動 8 組 4 位七段顯示器</text>
+
+              <rect x="765" y="192" width="185" height="42" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5" rx="4"/>
+              <text x="857" y="210" text-anchor="middle" font-size="9.5" font-weight="800" fill="#991b1b">24V 有源蜂鳴器輸出</text>
+              <text x="857" y="224" text-anchor="middle" font-size="8" fill="#b91c1c">到點短鳴 2 聲｜復歸長鳴 1 聲</text>
+
+              <!-- Wiring Arrows -->
+              <line x1="522" y1="85" x2="564" y2="112" stroke="#d97706" stroke-width="1.8" marker-end="url(#cad-arr)"/>
+              <line x1="522" y1="172" x2="564" y2="172" stroke="#2563eb" stroke-width="1.8" marker-end="url(#cad-arr)"/>
+              <line x1="718" y1="115" x2="761" y2="87" stroke="#059669" stroke-width="1.8" marker-end="url(#cad-arr)"/>
+              <line x1="718" y1="152" x2="761" y2="152" stroke="#475569" stroke-width="1.8" marker-end="url(#cad-arr)"/>
+              <line x1="718" y1="190" x2="761" y2="212" stroke="#dc2626" stroke-width="1.8" marker-end="url(#cad-arr)"/>
+
+              <!-- Fail-Safe & Maintenance Notes -->
+              <rect x="392" y="250" width="558" height="72" fill="#f8fafc" stroke="#cbd5e1" rx="4"/>
+              <text x="404" y="268" font-size="9.5" font-weight="800" fill="#0f172a">電控邏輯與安全設計要點（Fail-Safe）：</text>
+              <text x="404" y="285" font-size="8.8" fill="#334155">1. 【防誤觸鎖定】通道進入紅燈倒數後，短按 Start 鍵完全無視，避免 OP 誤碰重置計時；僅長按 ≥ 3 秒可強制清零。</text>
+              <text x="404" y="300" font-size="8.8" fill="#334155">2. 【斷電安全保護】若廠區異常跳電後復電，所有通道強制進入「滅燈待機」，絕不自動亮綠燈導致未滿 4 分鐘放行。</text>
+              <text x="404" y="315" font-size="8.8" fill="#334155">3. 【模組化快拆】每層燈條與按鈕採 GX16-4 航空接頭獨立引出，單層損壞可 2 分鐘熱插拔更換，不影響其餘 7 層運作。</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="bg-slate-100 border-t border-slate-200 px-10 py-4 flex flex-wrap justify-between items-center text-xs text-slate-500">
+      <span>4MT5 Automation &amp; FQC Engineering Proposal｜IMUT to FQC-LOG 4-Min Buffer Zone</span>
+      <span>可直接點擊右上角「列印 / 另存 PDF」匯出為正式會議提案檔</span>
+    </footer>
+  </div>
+
+</body>
+</html>
